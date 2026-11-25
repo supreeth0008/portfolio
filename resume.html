@@ -39,6 +39,17 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.pa
 <section>
 <h2>Selected Projects</h2>
 <div class="item">
+<h3>NEXORA TechSprint 2K26 — Event Site &amp; Competition Portal</h3>
+<div class="meta">Technical Lead • Flask • Gunicorn • SQLite (WAL) • AWS free tier • Role-based hardening • 2026</div>
+<p>National-level tech sprint at S-VYASA University, Bengaluru (5 challenges, ₹1,00,000+ prize pool). Owned every technical surface of the event: a scroll-driven landing page that animates India down to the host campus, the hype trailers, posters and brochure, and the competition portal that ran The Mystery Machine and Tech Domino with live scoreboards.</p>
+<ul>
+<li>Built and hosted the portal on AWS free tier, sized for 80+ teams (320 participants at once) with separate team-leader, organizer and admin surfaces, one-use invitation links, fullscreen-gated answering and bulk session release.</li>
+<li>Hardened for competition use: scrypt staff passwords with TOTP for admin, device/extension gate, per-action fullscreen tokens, session binding, proxy-aware rate limiting, and a hash-chained audit log that fails verification if a row is altered.</li>
+<li>Load-tested before the event at 50 simultaneous link-authenticated teams — 910 timed requests, zero failures, all scores correct (1 Gunicorn worker, 8 threads).</li>
+<li>Ran the floor: participant coordination, round transitions, incident review and live score calls from the same source of truth as the portal.</li>
+</ul>
+</div>
+<div class="item">
 <h3>Nexus</h3>
 <div class="meta">AI-assisted autonomous infrastructure control plane • Python • FastAPI • Kubernetes • OpenTofu • OPA</div>
 <p>Built a Kubernetes-first control plane that observes infrastructure signals, detects anomalies, diagnoses root causes, generates IaC fixes, validates them in shadow environments, applies them through GitOps pull requests, verifies recovery, and learns from incidents.</p>
@@ -62,9 +73,27 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.pa
 <div class="meta">Node.js • Express • HMAC • API Security</div>
 <p>Built webhook/event handling code with input validation, asynchronous delivery, and HMAC-SHA256 signing/verification using timing-safe comparison.</p>
 </div>
+<div class="item">
+<h3>VĀYU — The Antler Flute</h3>
+<div class="meta">MediaPipe Hands • Web Audio • WebGL • On-device inference</div>
+<p>Digital reimagining of a five-chamber (three-drone) elk antler flute: webcam hand tracking draws and plucks strings across the chambers, with every voice synthesised in the Web Audio graph. Video never leaves the device, the microphone is never requested, and a pointer mode plays the same instrument when the camera is unavailable.</p>
+<ul>
+<li>Five chambers (Sa · Re · Ga · Pa · Dha), three drones, twenty scales including Indian ragas and 432 Hz tunings.</li>
+<li>Built for fun — and a useful excuse to work with real-time inference and audio DSP in the browser.</li>
+</ul>
+</div>
 </section>
 <section>
 <h2>Experience</h2>
+<div class="item">
+<h3>Technical Lead — NEXORA TechSprint 2K26</h3>
+<div class="meta">National-level technical sprint • 2026 • S-VYASA University, Bengaluru</div>
+<ul>
+<li>Led the technical function end to end: event website and India-map scroll animation, promotional trailers (including 15-second cuts), poster and brochure design, and the competition portal for The Mystery Machine and Tech Domino.</li>
+<li>Architected the portal on a free-tier budget with capacity for 80+ teams, hardening role separation and anti-collusion controls across team, organizer and admin access.</li>
+<li>Managed people and live scoring on the day: team onboarding, replacement invitations, round pacing and published standings.</li>
+</ul>
+</div>
 <div class="item">
 <h3>Event Operations & People Management</h3>
 <div class="meta">Tech Heist • 2026 • S-VYASA University</div>
@@ -92,7 +121,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.pa
 <section class="side-card">
 <h2>Core Skills</h2>
 <div class="chips">
-<span class="chip">AWS</span><span class="chip">EC2</span><span class="chip">ECR</span><span class="chip">IAM</span><span class="chip">VPC</span><span class="chip">S3</span><span class="chip">Civo Cloud</span><span class="chip">Kubernetes</span><span class="chip">K3s</span><span class="chip">Terraform</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">ArgoCD</span><span class="chip">Argo Rollouts</span><span class="chip">Prometheus</span><span class="chip">Grafana</span><span class="chip">Vault</span><span class="chip">OpenTelemetry</span><span class="chip">Jaeger</span><span class="chip">Trivy</span><span class="chip">SonarCloud</span><span class="chip">Python</span><span class="chip">JavaScript</span><span class="chip">Node.js</span><span class="chip">Flask</span><span class="chip">Express</span>
+<span class="chip">AWS</span><span class="chip">EC2</span><span class="chip">ECR</span><span class="chip">IAM</span><span class="chip">VPC</span><span class="chip">S3</span><span class="chip">Civo Cloud</span><span class="chip">Kubernetes</span><span class="chip">K3s</span><span class="chip">Terraform</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">ArgoCD</span><span class="chip">Argo Rollouts</span><span class="chip">Prometheus</span><span class="chip">Grafana</span><span class="chip">Vault</span><span class="chip">OpenTelemetry</span><span class="chip">Jaeger</span><span class="chip">Trivy</span><span class="chip">SonarCloud</span><span class="chip">Python</span><span class="chip">JavaScript</span><span class="chip">Node.js</span><span class="chip">Flask</span><span class="chip">Express</span><span class="chip">SQLite</span><span class="chip">Gunicorn</span><span class="chip">MediaPipe</span><span class="chip">Web Audio</span>
 </div>
 </section>
 <section class="side-card">
@@ -100,6 +129,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.pa
 <ul>
 <li>Completed 5-day hands-on IoT workshop covering sensors, embedded programming, wireless communication, and cloud integration.</li>
 <li>Participated in an IoT hackathon and demonstrated a working prototype under time constraints.</li>
+<li>Technical lead for NEXORA TechSprint 2K26 — a national-level sprint run on an AWS free-tier portal sized for 80+ teams.</li>
 <li>Operations lead for Tech Heist, focused on people management and event execution.</li>
 </ul>
 </section>
