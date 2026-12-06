@@ -1,0 +1,45 @@
+name: Build resume PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "resumes/**"
+      - ".github/workflows/resumes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resume-pdfs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PDF toolchain
+        run: pip install reportlab pypdf fonttools
+
+      - name: Build the three PDFs
+        run: python resumes/build_resumes.py
+
+      - name: Commit rebuilt PDFs
+        run: |
+          git config user.name "resume-builder"
+          git config user.email "actions@users.noreply.github.com"
+          git add resumes/supreeth-bhat-*.pdf
+          if git diff --cached --quiet; then
+            echo "PDFs already up to date"
+            exit 0
+          fi
+          git commit -m "Rebuild resume PDFs from resumes/build_resumes.py"
+          git push
