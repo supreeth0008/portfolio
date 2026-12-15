@@ -857,7 +857,7 @@ kbd{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line-2);bord
 }
 .about-quote .q-mark{position:absolute;left:12px;top:8px;font-size:46px;line-height:1;color:rgba(76,201,255,.3);font-family:Georgia,serif}
 .about-quote p{font-size:clamp(15px,1.3vw,18px);line-height:1.65;color:#dfe9f7;font-style:italic;margin:0}
-.experience{margin-top:clamp(34px,4.5vw,56px);padding-top:26px;border-top:1px solid var(--line)}
+.experience{margin-top:clamp(34px,4.5vw,56px);padding-top:26px;border-top:1px solid var(--line);scroll-margin-top:70px}
 .xp-role{margin:14px 0 0;font-family:var(--sans);font-size:clamp(19px,2vw,24px);line-height:1.25;letter-spacing:-.015em;font-weight:600;color:var(--ink)}
 .xp-meta{margin-top:8px;color:var(--blue);font-size:11.5px}
 .xp-desc{margin:10px 0 0;color:var(--ink-2);font-size:clamp(14px,1.1vw,15.5px);line-height:1.75;max-width:74ch}
@@ -2590,13 +2590,14 @@ body.gated .skip-link{display:none}
     </a>
     <nav class="hud-nav" id="hudNav" aria-label="Sections">
       <a href="#about" data-sec="about"><i>01</i>PROFILE</a>
-      <a href="#arsenal" data-sec="arsenal"><i>02</i>ARSENAL</a>
-      <a href="#work" data-sec="work"><i>03</i>BUILDS</a>
-      <a href="#systems" data-sec="systems"><i>04</i>SYSTEMS</a>
-      <a href="#honours" data-sec="honours"><i>05</i>HONOURS</a>
-      <a href="#evidence" data-sec="evidence"><i>06</i>PROOF</a>
-      <a href="#journey" data-sec="journey"><i>07</i>PATH</a>
-      <a href="#contact" data-sec="contact"><i>08</i>CONTACT</a>
+      <a href="#experience" data-sec="experience"><i>02</i>EXPERIENCE</a>
+      <a href="#arsenal" data-sec="arsenal"><i>03</i>ARSENAL</a>
+      <a href="#work" data-sec="work"><i>04</i>BUILDS</a>
+      <a href="#systems" data-sec="systems"><i>05</i>SYSTEMS</a>
+      <a href="#honours" data-sec="honours"><i>06</i>HONOURS</a>
+      <a href="#evidence" data-sec="evidence"><i>07</i>PROOF</a>
+      <a href="#journey" data-sec="journey"><i>08</i>PATH</a>
+      <a href="#contact" data-sec="contact"><i>09</i>CONTACT</a>
     </nav>
     <div class="hud-right">
       <div class="hud-clock mono"><span id="clockTime">00:00</span><em>IST</em></div>
@@ -2614,6 +2615,7 @@ body.gated .skip-link{display:none}
     <div class="rail-dots" id="railDots">
       <button data-sec="hero" aria-label="Hero"></button>
       <button data-sec="about" aria-label="Profile"></button>
+      <button data-sec="experience" aria-label="Experience"></button>
       <button data-sec="arsenal" aria-label="Arsenal"></button>
       <button data-sec="work" aria-label="Builds"></button>
       <button data-sec="systems" aria-label="Systems"></button>
@@ -2800,8 +2802,8 @@ body.gated .skip-link{display:none}
             <p>Anyone can make a system work once. The interesting question is whether it still behaves at 2am, two deploys later, with someone new at the keyboard.</p>
           </div>
 
-          <div class="experience reveal-up" aria-label="Experience">
-            <div class="eyebrow"><span class="tick"></span>EXPERIENCE · CURRENT</div>
+          <div class="experience reveal-up" id="experience" aria-label="Experience">
+            <div class="eyebrow"><span class="tick"></span>02 / EXPERIENCE · CURRENT</div>
             <h3 class="xp-role">Selfhost.dev — Technical Writing Intern</h3>
             <div class="xp-meta mono">Remote · Dec 2026 – Present</div>
             <p class="xp-desc">Product documentation and guides for a managed database and app hosting platform (PostgreSQL, MySQL, Redis, ClickHouse, OpenSearch, Kafka; AWS and Google Cloud; 40+ regions).</p>
@@ -2813,9 +2815,9 @@ body.gated .skip-link{display:none}
     </section>
 
     <!-- ================= ARSENAL ================= -->
-    <section class="stage" id="arsenal" data-stage="02">
+    <section class="stage" id="arsenal" data-stage="03">
       <div class="stage-head">
-        <div class="eyebrow"><span class="tick"></span>02 / ARSENAL</div>
+        <div class="eyebrow"><span class="tick"></span>03 / ARSENAL</div>
         <h2 class="stage-title"><span class="reveal-line">Tools I reach for —</span> <span class="reveal-line">and what I do with them.</span></h2>
         <p class="stage-sub">Every module opens up. The depth notes are honest, including the parts that are coursework.</p>
       </div>
@@ -2903,7 +2905,7 @@ body.gated .skip-link{display:none}
     </section>
 
       <div class="operate" id="operate">
-        <div class="eyebrow"><span class="tick"></span>02B / THE UNGLAMOROUS LAYER</div>
+        <div class="eyebrow"><span class="tick"></span>03B / THE UNGLAMOROUS LAYER</div>
         <h3 class="op-title">What I can operate — not just deploy.</h3>
         <p class="op-sub">Anyone can apply a manifest. This is the layer underneath it: the commands I reach for when
           the apply went green and the thing is still broken.</p>
@@ -2953,9 +2955,9 @@ body.gated .skip-link{display:none}
     </section>
 
     <!-- ================= WORK ================= -->
-    <section class="stage" id="work" data-stage="03">
+    <section class="stage" id="work" data-stage="04">
       <div class="stage-head">
-        <div class="eyebrow"><span class="tick"></span>03 / SELECTED BUILDS</div>
+        <div class="eyebrow"><span class="tick"></span>04 / SELECTED BUILDS</div>
         <h2 class="stage-title"><span class="reveal-line">Five projects.</span> <span class="reveal-line">Five kinds of pressure.</span></h2>
         <p class="stage-sub">One led, three built alone, one purely for fun. Real screenshots, real numbers — click any card for the case file.</p>
       </div>
@@ -3132,9 +3134,9 @@ body.gated .skip-link{display:none}
     </section>
 
     <!-- ================= SYSTEMS ================= -->
-    <section class="stage" id="systems" data-stage="04">
+    <section class="stage" id="systems" data-stage="05">
       <div class="stage-head">
-        <div class="eyebrow"><span class="tick"></span>04 / SIGNAL → RECOVERY</div>
+        <div class="eyebrow"><span class="tick"></span>05 / SIGNAL → RECOVERY</div>
         <h2 class="stage-title"><span class="reveal-line">The loop I keep</span> <span class="reveal-line">trying to close.</span></h2>
         <p class="stage-sub">Nexus, step by step. Click a stage to read what it actually does.</p>
       </div>
@@ -3185,9 +3187,9 @@ body.gated .skip-link{display:none}
     </section>
 
     <!-- ================= HONOURS ================= -->
-    <section class="stage" id="honours" data-stage="05">
+    <section class="stage" id="honours" data-stage="06">
       <div class="stage-head">
-        <div class="eyebrow"><span class="tick"></span>05 / HONOURS &amp; EVIDENCE OF WORK</div>
+        <div class="eyebrow"><span class="tick"></span>06 / HONOURS &amp; EVIDENCE OF WORK</div>
         <h2 class="stage-title"><span class="reveal-line">A short list,</span> <span class="reveal-line">deliberately short.</span></h2>
         <p class="stage-sub">No certificate wallpaper. Every line here is a thing you can open, run, or ask me about in an interview.</p>
       </div>
@@ -3268,9 +3270,9 @@ body.gated .skip-link{display:none}
     </section>
 
     <!-- ================= PROOF: GALLERY + TERMINAL ================= -->
-    <section class="stage" id="evidence" data-stage="05">
+    <section class="stage" id="evidence" data-stage="07">
       <div class="stage-head">
-        <div class="eyebrow"><span class="tick"></span>06 / PROOF</div>
+        <div class="eyebrow"><span class="tick"></span>07 / PROOF</div>
         <h2 class="stage-title"><span class="reveal-line">Screenshots,</span> <span class="reveal-line">not adjectives.</span></h2>
         <p class="stage-sub">Every capture is from a real environment I built or operated. Click any frame to enlarge it.</p>
       </div>
@@ -3324,9 +3326,9 @@ body.gated .skip-link{display:none}
     </section>
 
     <!-- ================= JOURNEY ================= -->
-    <section class="stage" id="journey" data-stage="06">
+    <section class="stage" id="journey" data-stage="08">
       <div class="stage-head">
-        <div class="eyebrow"><span class="tick"></span>07 / COORDINATES</div>
+        <div class="eyebrow"><span class="tick"></span>08 / COORDINATES</div>
         <h2 class="stage-title"><span class="reveal-line">Where I've been —</span> <span class="reveal-line">and what it cost.</span></h2>
       </div>
 
@@ -3397,9 +3399,9 @@ body.gated .skip-link{display:none}
     </section>
 
     <!-- ================= CONTACT ================= -->
-    <section class="stage stage-contact" id="contact" data-stage="07">
+    <section class="stage stage-contact" id="contact" data-stage="09">
       <div class="contact-aura" aria-hidden="true"></div>
-      <div class="eyebrow center"><span class="tick"></span>08 / YOUR MOVE</div>
+      <div class="eyebrow center"><span class="tick"></span>09 / YOUR MOVE</div>
       <h2 class="contact-title">
         <span class="ct-line" data-split>Hire the guy who builds</span>
         <span class="ct-line accent" data-split>the layer nobody notices</span>
@@ -6096,17 +6098,18 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
     open: false, trap: null
   };
 
-  // number matches the HUD nav (01 PROFILE … 08 CONTACT); hero is "top"/0
+  // number matches the HUD nav (01 PROFILE … 09 CONTACT); hero is "top"/0
   var SECTIONS = [
     ['hero', 'Hero — who I am', 'top'],
     ['about', 'Profile — the person', '01'],
-    ['arsenal', 'Arsenal — tools and depth', '02'],
-    ['work', 'Builds — five case files', '03'],
-    ['systems', 'Systems — the 8-stage loop', '04'],
-    ['honours', 'Honours — the short list', '05'],
-    ['evidence', 'Proof — screenshots + terminal', '06'],
-    ['journey', 'Path — where and when', '07'],
-    ['contact', 'Contact — hire me', '08']
+    ['experience', 'Experience — current role', '02'],
+    ['arsenal', 'Arsenal — tools and depth', '03'],
+    ['work', 'Builds — five case files', '04'],
+    ['systems', 'Systems — the 8-stage loop', '05'],
+    ['honours', 'Honours — the short list', '06'],
+    ['evidence', 'Proof — screenshots + terminal', '07'],
+    ['journey', 'Path — where and when', '08'],
+    ['contact', 'Contact — hire me', '09']
   ];
 
   function buildItems() {
@@ -7595,16 +7598,16 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
      SCROLL / SECTION OBSERVERS
      ============================================================ */
   function initScroll() {
-    var stages = $$('.stage, .hero');
+    var stages = $$('.stage, .hero, #experience');
     var navLinks = $$('.hud-nav a');
     var dots = $$('#railDots button');
     var railLabel = $('#railLabel');
     var progress = $('#scrollProgress i');
     var hud = $('#hud');
     var labels = {
-      hero: '00 / HERO', about: '01 / PROFILE', arsenal: '02 / ARSENAL', work: '03 / BUILDS',
-      systems: '04 / SYSTEMS', honours: '05 / HONOURS', evidence: '06 / PROOF',
-      journey: '07 / PATH', contact: '08 / CONTACT'
+      hero: '00 / HERO', about: '01 / PROFILE', experience: '02 / EXPERIENCE', arsenal: '03 / ARSENAL',
+      work: '04 / BUILDS', systems: '05 / SYSTEMS', honours: '06 / HONOURS',
+      evidence: '07 / PROOF', journey: '08 / PATH', contact: '09 / CONTACT'
     };
 
     function onScroll() {
@@ -7699,7 +7702,7 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
       if (!document.body.classList.contains('gated') && document.querySelector('.modal.on')) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (modalOpen()) return;
-        var ids = ['hero', 'about', 'arsenal', 'work', 'systems', 'honours', 'evidence', 'journey', 'contact'];
+        var ids = ['hero', 'about', 'experience', 'arsenal', 'work', 'systems', 'honours', 'evidence', 'journey', 'contact'];
         var cur = 0, best = Infinity;
         ids.forEach(function (id, i) {
           var el = document.getElementById(id);
