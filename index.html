@@ -6517,6 +6517,7 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       var tag = (document.activeElement.tagName || '');
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (document.body.classList.contains('modal-open') || document.body.classList.contains('pal-open')) return;
       var n = parseInt(e.key, 10);
       if (isNaN(n)) return;
       if (n > 9) return;
@@ -7691,6 +7692,13 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
     function goTo(id) {
       var target = document.getElementById(id);
       if (!target) return;
+      // settle a pending reveal so the anchor lands at its final position
+      if (target.classList.contains('reveal-up') && !target.classList.contains('in')) {
+        target.style.transition = 'none';
+        target.classList.add('in');
+        void target.offsetHeight;
+        target.style.transition = '';
+      }
       target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       closeMenu();
       if (Audio && Audio.ready) {
