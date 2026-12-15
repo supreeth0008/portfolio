@@ -1,0 +1,54 @@
+name: Fix typo (temp)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fix-typo.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fix spelling
+        env:
+          OLD_B64: "S2Fma2E7IEFXVCBhbmQgR29vZ2xlIENsb3VkOw=="
+          NEW_B64: "S2Fma2E7IEFXUyBhbmQgR29vZ2xlIENsb3VkOw=="
+        run: |
+          python3 - <<'PY'
+          import base64, os, pathlib, sys
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = base64.b64decode(os.environ['OLD_B64']).decode('utf-8')
+          new = base64.b64decode(os.environ['NEW_B64']).decode('utf-8')
+          print('decoded new:', new)
+          if new in s and old not in s:
+              print('already applied')
+          else:
+              n = s.count(old)
+              if n != 1:
+                  print('anchor count', n)
+                  sys.exit(1)
+              s = s.replace(old, new, 1)
+              p.write_text(s, encoding='utf-8')
+              print('fixed, bytes', p.stat().st_size)
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "Supreeth Bhat"
+          git config user.email "csbhatt719@gmail.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "Fix AWS wording in portfolio Experience line"
+          git push
