@@ -1,0 +1,57 @@
+name: Patch index (temp)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/patch-index.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Apply patch
+        env:
+          CSS_OLD: "LmFib3V0LXF1b3RlIHB7Zm9udC1zaXplOmNsYW1wKDE1cHgsMS4zdncsMThweCk7bGluZS1oZWlnaHQ6MS42NTtjb2xvcjojZGZlOWY3O2ZvbnQtc3R5bGU6aXRhbGljO21hcmdpbjowfQo="
+          CSS_NEW: "LmFib3V0LXF1b3RlIHB7Zm9udC1zaXplOmNsYW1wKDE1cHgsMS4zdncsMThweCk7bGluZS1oZWlnaHQ6MS42NTtjb2xvcjojZGZlOWY3O2ZvbnQtc3R5bGU6aXRhbGljO21hcmdpbjowfQouZXhwZXJpZW5jZXttYXJnaW4tdG9wOmNsYW1wKDM0cHgsNC41dncsNTZweCk7cGFkZGluZy10b3A6MjZweDtib3JkZXItdG9wOjFweCBzb2xpZCB2YXIoLS1saW5lKX0KLnhwLXJvbGV7bWFyZ2luOjE0cHggMCAwO2ZvbnQtZmFtaWx5OnZhcigtLXNhbnMpO2ZvbnQtc2l6ZTpjbGFtcCgxOXB4LDJ2dywyNHB4KTtsaW5lLWhlaWdodDoxLjI1O2xldHRlci1zcGFjaW5nOi0uMDE1ZW07Zm9udC13ZWlnaHQ6NjAwO2NvbG9yOnZhcigtLWluayl9Ci54cC1tZXRhe21hcmdpbi10b3A6OHB4O2NvbG9yOnZhcigtLWJsdWUpO2ZvbnQtc2l6ZToxMS41cHh9Ci54cC1kZXNje21hcmdpbjoxMHB4IDAgMDtjb2xvcjp2YXIoLS1pbmstMik7Zm9udC1zaXplOmNsYW1wKDE0cHgsMS4xdncsMTUuNXB4KTtsaW5lLWhlaWdodDoxLjc1O21heC13aWR0aDo3NGNofQo="
+          HTML_OLD: "ICAgICAgICAgIDxhIGhyZWY9IiNjb250YWN0IiBjbGFzcz0iYnRuIGJ0bi1naG9zdCIgZGF0YS1tYWduZXRpYyBkYXRhLXJpcHBsZT5HRVQgSU4gVE9VQ0ggPHNwYW4+4oaSPC9zcGFuPjwvYT4KICAgICAgICA8L2Rpdj4KICAgICAgPC9kaXY+CiAgICA8L3NlY3Rpb24+"
+          HTML_NEW: "ICAgICAgICAgIDxhIGhyZWY9IiNjb250YWN0IiBjbGFzcz0iYnRuIGJ0bi1naG9zdCIgZGF0YS1tYWduZXRpYyBkYXRhLXJpcHBsZT5HRVQgSU4gVE9VQ0ggPHNwYW4+4oaSPC9zcGFuPjwvYT4KICAgICAgICA8L2Rpdj4KICAgICAgPC9kaXY+CgogICAgICA8ZGl2IGNsYXNzPSJleHBlcmllbmNlIHJldmVhbC11cCIgYXJpYS1sYWJlbD0iRXhwZXJpZW5jZSI+CiAgICAgICAgPGRpdiBjbGFzcz0iZXllYnJvdyI+PHNwYW4gY2xhc3M9InRpY2siPjwvc3Bhbj5FWFBFUklFTkNFIMK3IENVUlJFTlQ8L2Rpdj4KICAgICAgICA8aDMgY2xhc3M9InhwLXJvbGUiPlNlbGZob3N0LmRldiDigJQgVGVjaG5pY2FsIFdyaXRpbmcgSW50ZXJuPC9oMz4KICAgICAgICA8ZGl2IGNsYXNzPSJ4cC1tZXRhIG1vbm8iPlJlbW90ZSDCtyBEZWMgMjAyNiDigJMgUHJlc2VudDwvZGl2PgogICAgICAgIDxwIGNsYXNzPSJ4cC1kZXNjIj5Qcm9kdWN0IGRvY3VtZW50YXRpb24gYW5kIGd1aWRlcyBmb3IgYSBtYW5hZ2VkIGRhdGFiYXNlIGFuZCBhcHAgaG9zdGluZyBwbGF0Zm9ybSAoUG9zdGdyZVNRTCwgTXlTUUwsIFJlZGlzLCBDbGlja0hvdXNlLCBPcGVuU2VhcmNoLCBLYWZrYTsgQVdTIGFuZCBHb29nbGUgQ2xvdWQ7IDQwKyByZWdpb25zKS48L3A+CiAgICAgIDwvZGl2PgogICAgPC9zZWN0aW9uPg=="
+        run: |
+          python3 - <<'PY'
+          import base64, os, pathlib, sys
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          for k in ('CSS', 'HTML'):
+              old = base64.b64decode(os.environ[k + '_OLD']).decode('utf-8')
+              new = base64.b64decode(os.environ[k + '_NEW']).decode('utf-8')
+              if new in s:
+                  print(k, 'already applied')
+                  continue
+              n = s.count(old)
+              if n != 1:
+                  print(k, 'anchor count', n)
+                  sys.exit(1)
+              s = s.replace(old, new, 1)
+              print(k, 'applied')
+          p.write_text(s, encoding='utf-8')
+          print('written bytes', p.stat().st_size)
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "Supreeth Bhat"
+          git config user.email "csbhatt719@gmail.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "Add Selfhost.dev Technical Writing Intern to portfolio Experience block"
+          git push
