@@ -1,0 +1,53 @@
+name: Move Experience block (temp)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/move-xp.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Apply move
+        env:
+          OLD_B64: "ICAgICAgICAgIDxhIGhyZWY9IiNjb250YWN0IiBjbGFzcz0iYnRuIGJ0bi1naG9zdCIgZGF0YS1tYWduZXRpYyBkYXRhLXJpcHBsZT5HRVQgSU4gVE9VQ0ggPHNwYW4+4oaSPC9zcGFuPjwvYT4KICAgICAgICA8L2Rpdj4KICAgICAgPC9kaXY+CgogICAgICA8ZGl2IGNsYXNzPSJleHBlcmllbmNlIHJldmVhbC11cCIgYXJpYS1sYWJlbD0iRXhwZXJpZW5jZSI+CiAgICAgICAgPGRpdiBjbGFzcz0iZXllYnJvdyI+PHNwYW4gY2xhc3M9InRpY2siPjwvc3Bhbj5FWFBFUklFTkNFIMK3IENVUlJFTlQ8L2Rpdj4KICAgICAgICA8aDMgY2xhc3M9InhwLXJvbGUiPlNlbGZob3N0LmRldiDigJQgVGVjaG5pY2FsIFdyaXRpbmcgSW50ZXJuPC9oMz4KICAgICAgICA8ZGl2IGNsYXNzPSJ4cC1tZXRhIG1vbm8iPlJlbW90ZSDCtyBEZWMgMjAyNiDigJMgUHJlc2VudDwvZGl2PgogICAgICAgIDxwIGNsYXNzPSJ4cC1kZXNjIj5Qcm9kdWN0IGRvY3VtZW50YXRpb24gYW5kIGd1aWRlcyBmb3IgYSBtYW5hZ2VkIGRhdGFiYXNlIGFuZCBhcHAgaG9zdGluZyBwbGF0Zm9ybSAoUG9zdGdyZVNRTCwgTXlTUUwsIFJlZGlzLCBDbGlja0hvdXNlLCBPcGVuU2VhcmNoLCBLYWZrYTsgQVdUIGFuZCBHb29nbGUgQ2xvdWQ7IDQwKyByZWdpb25zKS48L3A+CiAgICAgIDwvZGl2PgogICAgPC9zZWN0aW9uPg=="
+          NEW_B64: "ICAgICAgICAgIDxkaXYgY2xhc3M9ImV4cGVyaWVuY2UgcmV2ZWFsLXVwIiBhcmlhLWxhYmVsPSJFeHBlcmllbmNlIj4KICAgICAgICAgICAgPGRpdiBjbGFzcz0iZXllYnJvdyI+PHNwYW4gY2xhc3M9InRpY2siPjwvc3Bhbj5FWFBFUklFTkNFIMK3IENVUlJFTlQ8L2Rpdj4KICAgICAgICAgICAgPGgzIGNsYXNzPSJ4cC1yb2xlIj5TZWxmaG9zdC5kZXYg4oCUIFRlY2huaWNhbCBXcml0aW5nIEludGVybjwvaDM+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9InhwLW1ldGEgbW9ubyI+UmVtb3RlIMK3IERlYyAyMDI2IOKAkyBQcmVzZW50PC9kaXY+CiAgICAgICAgICAgIDxwIGNsYXNzPSJ4cC1kZXNjIj5Qcm9kdWN0IGRvY3VtZW50YXRpb24gYW5kIGd1aWRlcyBmb3IgYSBtYW5hZ2VkIGRhdGFiYXNlIGFuZCBhcHAgaG9zdGluZyBwbGF0Zm9ybSAoUG9zdGdyZVNRTCwgTXlTUUwsIFJlZGlzLCBDbGlja0hvdXNlLCBPcGVuU2VhcmNoLCBLYWZrYTsgQVdUIGFuZCBHb29nbGUgQ2xvdWQ7IDQwKyByZWdpb25zKS48L3A+CiAgICAgICAgICA8L2Rpdj4KCiAgICAgICAgICA8YSBocmVmPSIjY29udGFjdCIgY2xhc3M9ImJ0biBidG4tZ2hvc3QiIGRhdGEtbWFnbmV0aWMgZGF0YS1yaXBwbGU+R0VUIElOIFRPVUNIIDxzcGFuPuKGkjwvc3Bhbj48L2E+CiAgICAgICAgPC9kaXY+CiAgICAgIDwvZGl2PgogICAgPC9zZWN0aW9uPg=="
+        run: |
+          python3 - <<'PY'
+          import base64, os, pathlib, sys
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = base64.b64decode(os.environ['OLD_B64']).decode('utf-8')
+          new = base64.b64decode(os.environ['NEW_B64']).decode('utf-8')
+          if new in s and old not in s:
+              print('already applied')
+          else:
+              n = s.count(old)
+              if n != 1:
+                  print('anchor count', n)
+                  sys.exit(1)
+              s = s.replace(old, new, 1)
+              p.write_text(s, encoding='utf-8')
+              print('moved, bytes', p.stat().st_size)
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "Supreeth Bhat"
+          git config user.email "csbhatt719@gmail.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "Move Experience block above Get in touch in About section"
+          git push
