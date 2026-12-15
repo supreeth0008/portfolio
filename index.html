@@ -74,7 +74,7 @@
   --glow-r:0 0 24px rgba(255,59,92,.3);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg);color:var(--ink);
@@ -1252,9 +1252,11 @@ body.enter-win .hud,body.enter-skip .hud{animation:hudDrop .9s var(--ease) .3s b
   .hud-nav{
     position:fixed;inset:64px 0 auto 0;flex-direction:column;align-items:stretch;gap:0;
     background:rgba(5,7,13,.98);border-bottom:1px solid var(--line);
-    padding:10px 16px 18px;transform:translateY(-120%);transition:transform .5s var(--ease);
+    padding:10px 16px 18px;transform:translateY(-120%);visibility:hidden;
+    transition:transform .5s var(--ease),visibility 0s linear .5s;
+    max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain;
   }
-  .hud-nav.open{transform:none}
+  .hud-nav.open{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
   .hud-nav a{padding:14px 8px;font-size:13.5px;border-bottom:1px solid var(--line)}
   .hud-nav a i{display:inline;font-size:11.5px}
   .hud-burger{display:grid}
@@ -2606,11 +2608,11 @@ body.gated .skip-link{display:none}
         <span class="mono">SEARCH</span><i class="kbd">⌘K</i>
       </button>
       <a href="mailto:csbhatt719@gmail.com?subject=Cloud%20%2F%20DevOps%20role%20%E2%80%94%20Supreeth%20Bhat&amp;body=Hi%20Supreeth%2C%0A%0AWe%20are%20hiring%20for%20a%20Cloud%20%2F%20DevOps%20role.%0A%0ACompany%3A%20%0ARole%3A%20%0ALocation%20%2F%20remote%3A%20%0AStart%20date%3A%20%0A%0AQuick%20note%20about%20the%20team%3A%20" class="hud-cta" data-magnetic data-ripple>OPEN TO WORK<i></i></a>
-      <button class="hud-burger" id="burger" aria-label="Menu"><i></i><i></i></button>
+      <button class="hud-burger" id="burger" aria-label="Menu" aria-controls="hudNav" aria-expanded="false"><i></i><i></i></button>
     </div>
   </header>
 
-  <aside class="rail" aria-hidden="true">
+  <aside class="rail" aria-label="Section shortcuts">
     <div class="rail-line"></div>
     <div class="rail-dots" id="railDots">
       <button data-sec="hero" aria-label="Hero"></button>
@@ -3506,7 +3508,7 @@ body.gated .skip-link{display:none}
       <div><i class="kbd">ESC</i><span>close anything</span></div>
       <div><i class="kbd">?</i><span>this sheet</span></div>
       <div><i class="kbd">⌘</i><i class="kbd">K</i><span>search everything</span></div>
-      <div><i class="kbd">1</i>–<i class="kbd">8</i><span>jump to a section</span></div>
+      <div><i class="kbd">1</i>–<i class="kbd">9</i><span>jump to a section</span></div>
       <div><i class="kbd">0</i><span>back to the top</span></div>
     </div>
   </div>
@@ -6510,14 +6512,14 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
     });
     update();
 
-    // 1–8 jump to the numbered section, 0 goes back to the top
+    // 1–9 jump to the numbered section, 0 goes back to the top
     addEventListener('keydown', function (e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       var tag = (document.activeElement.tagName || '');
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       var n = parseInt(e.key, 10);
       if (isNaN(n)) return;
-      if (n > 8) return;
+      if (n > 9) return;
       var id = SECTIONS[n][0];
       sfx('pick');
       jumpTo(id);
@@ -7610,41 +7612,50 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
       evidence: '07 / PROOF', journey: '08 / PATH', contact: '09 / CONTACT'
     };
 
-    function onScroll() {
+    function paintScroll() {
       var h = document.documentElement.scrollHeight - innerHeight;
       var y = scrollY;
       progress.style.width = (h > 0 ? (y / h * 100) : 0) + '%';
       hud.classList.toggle('stuck', y > 40);
     }
-    addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
 
-    // active-section tracking based on scroll position (robust for short sections)
+    // active-section tracking: the last block whose top has passed the
+    // reading line wins, so short blocks like Experience still light up
     function syncActive() {
-      var mid = innerHeight * 0.4;
-      var active = null, bestD = Infinity;
+      var line = innerHeight * 0.35;
+      var active = stages.length ? stages[0].id : null;
       stages.forEach(function (s) {
-        var r = s.getBoundingClientRect();
-        if (r.top <= mid && r.bottom >= mid) active = s.id;
-        var d = Math.abs(r.top - 90);
-        if (d < bestD) { bestD = d; }
+        if (s.getBoundingClientRect().top <= line) active = s.id;
       });
-      if (!active) {
-        // nothing straddles the midline: pick nearest to the top
-        var nearest = null, nd = Infinity;
-        stages.forEach(function (s) {
-          var d = Math.abs(s.getBoundingClientRect().top - 90);
-          if (d < nd) { nd = d; nearest = s.id; }
-        });
-        active = nearest;
+      // at the very bottom the last stage may never reach the line
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
+        active = stages[stages.length - 1].id;
       }
-      navLinks.forEach(function (a) { a.classList.toggle('on', a.dataset.sec === active); });
+      navLinks.forEach(function (a) {
+        var on = a.dataset.sec === active;
+        a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
       dots.forEach(function (d) { d.classList.toggle('on', d.dataset.sec === active); });
       if (railLabel && labels[active]) railLabel.textContent = labels[active];
     }
-    addEventListener('scroll', syncActive, { passive: true });
-    syncActive();
-    setInterval(syncActive, 1200);
+
+    // one read-and-write pass per frame, shared by the progress bar and spy
+    var queued = false;
+    function flush() {
+      queued = false;
+      paintScroll();
+      syncActive();
+    }
+    function requestUpdate() {
+      if (!queued) { queued = true; requestAnimationFrame(flush); }
+    }
+    addEventListener('scroll', requestUpdate, { passive: true });
+    addEventListener('resize', requestUpdate, { passive: true });
+    // recalculate after late layout changes (fonts, images, opened panels)
+    addEventListener('load', requestUpdate);
+    flush();
 
     // hero entrance + telemetry rows
     var heroIn = new IntersectionObserver(function (entries) {
@@ -7670,26 +7681,55 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
     }, { threshold: 0.14 });
     stages.forEach(function (s) { io2.observe(s); });
 
+    // one scroll helper for anchors and rail dots
+    var burger = $('#burger'), hudNav = $('#hudNav');
+    function closeMenu() {
+      hudNav.classList.remove('open');
+      burger.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+    function goTo(id) {
+      var target = document.getElementById(id);
+      if (!target) return;
+      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      closeMenu();
+      if (Audio && Audio.ready) {
+        Audio.sfx.click();
+        Audio.sfx.portalIn();
+      }
+    }
+
     // nav click
     $$('a[href^="#"]').forEach(function (a) {
       a.addEventListener('click', function (e) {
         var id = a.getAttribute('href').slice(1);
-        var target = document.getElementById(id);
-        if (!target) return;
+        if (!document.getElementById(id)) return;
         e.preventDefault();
-        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-        $('#hudNav').classList.remove('open');
-        $('#burger').classList.remove('open');
-        if (Audio && Audio.ready) {
-        Audio.sfx.click();
-        Audio.sfx.portalIn();
-      }
+        goTo(id);
       });
     });
 
-    $('#burger').addEventListener('click', function () {
-      this.classList.toggle('open');
-      $('#hudNav').classList.toggle('open');
+    // rail dots jump to their section
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () { goTo(d.dataset.sec); });
+    });
+
+    burger.addEventListener('click', function () {
+      var open = !hudNav.classList.contains('open');
+      burger.classList.toggle('open', open);
+      hudNav.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!hudNav.classList.contains('open')) return;
+      if (hudNav.contains(e.target) || burger.contains(e.target)) return;
+      closeMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && hudNav.classList.contains('open')) {
+        closeMenu();
+        burger.focus();
+      }
     });
 
     $('#scrollCue').addEventListener('click', function () {
