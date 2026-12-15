@@ -75,6 +75,20 @@ EDUCATION = [
     ),
 ]
 
+EXPERIENCE = [
+    {
+        "title": "Technical Writing Intern",
+        "meta": "Selfhost.dev · Remote · Dec 2026 – Present",
+        "bullets": [
+            "Write product documentation and guides for a managed database "
+            "and app hosting platform (PostgreSQL, MySQL, Redis, ClickHouse, "
+            "OpenSearch and Kafka on AWS and Google Cloud, 40+ regions, "
+            "59 one-click apps).",
+            "First piece: a product-docs review and tutorial for the platform.",
+        ],
+    },
+]
+
 RECOGNITION = [
     "Technical Lead, NEXORA TechSprint 2K26 — national-level sprint, 5 challenges, "
     "₹1,00,000+ prize pool, 80+ teams.",
@@ -628,6 +642,15 @@ def build(resume: dict, settings: dict) -> bytes:
 
     story.append(SectionLabel("Profile", section_before, section_after))
     story.append(Paragraph(esc(resume["profile"]), styles["body"]))
+
+    story.append(SectionLabel("Experience", section_before, section_after))
+    for item in EXPERIENCE:
+        story.append(
+            Paragraph(f"<b>{esc(item['title'])}</b>", styles["project"])
+        )
+        story.append(Paragraph(esc(item["meta"]), styles["project-meta"]))
+        for b in item["bullets"]:
+            story.append(Paragraph(esc(b), styles["bullet"], bulletText="•"))
 
     story.append(SectionLabel("Selected Work", section_before, section_after))
     for item in resume["work"]:
