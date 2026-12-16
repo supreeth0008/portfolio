@@ -6913,17 +6913,43 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
       cy = narrow ? H * 0.76 : H * 0.52;
       R = Math.min(W, H) * (narrow ? 0.3 : 0.425);
     }
-    var atmSprite = null, rimGrad = null;
+    var atmSprite = null, rimGrad = null, grads = null;
     resize();
-    addEventListener('resize', function () { atmSprite = null; rimGrad = null; resize(); });
+    addEventListener('resize', function () { atmSprite = null; rimGrad = null; grads = null; resize(); });
+
+    function ll(lat, lon) {
+      var a = lat * Math.PI / 180, o = lon * Math.PI / 180, cl = Math.cos(a);
+      return { x: cl * Math.cos(o), y: Math.sin(a), z: cl * Math.sin(o) };
+    }
+
+    /* ---- land dot matrix: 180 x 90 bitmask, 2 degree cells, Natural Earth coastline ---- */
+    var LAND = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAfAP8DAAAAAAAAAAAAAAAAAAAAAADo//z//wcAAAAAAAACAAAAAAAAAAAAhvvw//8PAPABAAAAwAMAAAAAAAAAwADkw////wEABAAAAABgAAAAAAAAAADAUT8A/v8PAAAAAAwA/j8AuAEAAAAAcBHtDcD/fwAAAAAwAPz/fwMAABCAAQD5w/wD8P8FAAAMAIL7//9//xOAAP/ff0668QD/HwAA+A8At///////v3/w/////x8++B8AAOD/1//7////////jP////+/+AE/gAcAn9f//////////w/w/////wEs4AEAAHz+////////////gL////8HeAAcAADg5///////////9ADgAf7/f4AnAAAAAH78////////H0QAAAiA//8f8AcAAIBB4////////38ADwAQAOD//5//AQAAHAT/////////A3AAAAAA/v//+T8AAGDz//////////8DAQAAAMD/////AwAAsP//////////LwAAAAAA6P///2IAAAD+//////////8CAAAAAAD///8/CAAA4P//////////JwAAAAAA8P///wYAAAD+/unz/////z8AAAAAAAD///8HAAAA/pgPPP//////MQAAAAAA8P//PwAAAMBD9v7n/////wcBAAAAAAD///8AAAAAPkD7f/7///8hEAAAAAAA4P//DwAAAIDhAv/n////f8YAAAAAAAD8//8AAAAA+AdE//////8jDwAAAAAAgP//AwAAAMD/APD/////PxgAAAAAAADw/x8AAAAA/n/v//////8HAAAAAAAAAPwDAgAAAOD////7////fwAAAAAAAACgHyAAAACA//9/f/7///8DAAAAAAAAAPQBAAAAAPj//+cv+P//PwAAAAAAAAAAHjAAAADA/////g/+//8EAAAAAAAAAOBhCAAAAP7//99/4D//AAAAAAAAAAAAPAMEAADA////+Qf84BcAAAAAAAAAAAA/AAAAAPz//58fgAf+QAAAAAAAAAAAAA8AAADg////ewA4gA8EAAAAAAAAAADAAAAAAPz//38BgAP4QQAAAAAAAAAAAAgPAADA////zwAwgAwQAAAAAAAAAAAA9Q8AAPj///8HAAVIAAAAAAAAAAAAAID/AQAA////fwBAAAAQAAAAAAAAAAAA+P8AAGDh//8DAAA0GAAAAAAAAAAAAID/HwAAAPj/HwAAgMIBAAAAAAAAAAAA/P8BAACA//8AAAAYXgAAAAAAAAAAAMD/fwAAAPz/BwAAAOOBAQAAAAAAAAAA/P8/AACA/z8AAABgbtQBAAAAAAAAAOD//w8AAPD/AwAAAAQIeAAAAAAAAAAA/P//AQAA/z8AAACAA4APAQAAAAAAAID//w8AAPD/AwAAAAARsEAAAAAAAAAA+P9/AAAA/j8AAAAAAAAAAAAAAAAAAAD//wcAAPD/QwAAAACAIwAAAAAAAAAA8P9/AAAA/z8EAAAAAD8GIAAAAAAAAAD8/wMAAPD/cQAAAAD4ZwAAAAAAAAAAgP8/AAAA/w8HAAAAgP8HAAAAAAAAAAD4/wMAAOD/MAAAAAD//wEBAAAAAAAAgP8PAAAA/g8DAAAA+P8fAAAAAAAAAAD4PwAAAOB/EAAAAID//wMAAAAAAAAAgP8DAAAA/AMAAAAA+P9/AAAAAAAAAAD8HwAAAMA/AAAAAID//wcAAAAAAAAAwP8BAAAA+AEAAAAA8P9/AAAAAAAAAAD8DwAAAIAPAAAAAAAP/gMAAAAAAAAAwB8AAAAAAAAAAAAAEIAfAAEAAAAAAAD+AwAAAAAAAAAAAAAA8AEgAAAAAAAA4AcAAAAAAAAAAAAAAAAAAAYAAAAAAABeAAAAAAAAAAAAAAAAwAAwAAAAAAAAwAMAAAAAAAAAAAAAAAAIgAEAAAAAAAAeAAAAAAAAAAAAAAAAAAAMAAAAAAAA4AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAABAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAB4AEDwn/8HAAAAAAAAAAAwAAAAAACA/P/h/////w8AAAAAAAAAwAcAAAD4////z///////PwAAAAAAHALwAACA//////////////8HAADw/y///wMAAP7/////////////HwAA+P///38AAID///////////////8AAPL/////BwAO////////////////DwAA8P////8HEPD//////////////z8AAOD/////////////////////////H/AfwP//////////////////////////////////////////////////////////////////////////////////////';
+    var land = [];
+    (function () {
+      var bin = atob(LAND), LW = 180, LH = 90;
+      for (var row = 0; row < LH; row++) {
+        var lat = 90 - (row + 0.5) * (180 / LH);
+        var cl = Math.cos(lat * Math.PI / 180);
+        // thin longitudes near the poles so dot spacing on the sphere stays even
+        var step = Math.max(1, Math.round(1 / Math.max(0.16, cl)));
+        for (var col = 0; col < LW; col += step) {
+          var idx = row * LW + col;
+          if (!((bin.charCodeAt(idx >> 3) >> (idx & 7)) & 1)) continue;
+          land.push(ll(lat, -180 + (col + 0.5) * (360 / LW)));
+        }
+      }
+    })();
+    var NLAND = land.length;
+    var landProj = [];
+    for (var lp = 0; lp < NLAND; lp++) landProj.push({ X: 0, Y: 0, z: 0, s: 0 });
 
     /* ---- surface nodes (fibonacci sphere) ---- */
-    var N = 215, pts = [];
+    var N = 280, pts = [];
     for (var i = 0; i < N; i++) {
       var y = 1 - (i / (N - 1)) * 2;
       var rad = Math.sqrt(Math.max(0, 1 - y * y));
       var theta = i * 2.399963229728653;
-      pts.push({ x: Math.cos(theta) * rad, y: y, z: Math.sin(theta) * rad, big: Math.random() < 0.07 });
+      pts.push({ x: Math.cos(theta) * rad, y: y, z: Math.sin(theta) * rad, big: Math.random() < 0.045 });
     }
 
     /* ---- near-neighbour links (rotation invariant) ---- */
@@ -6931,38 +6957,52 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
     for (var a = 0; a < N; a++) {
       for (var b = a + 1; b < N; b++) {
         var dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y, dz = pts[a].z - pts[b].z;
-        if (dx * dx + dy * dy + dz * dz < 0.090) links.push([a, b]);
+        if (dx * dx + dy * dy + dz * dz < 0.075) links.push([a, b]);
       }
     }
 
     /* ---- meridians + parallels as 3D polylines ---- */
     var curves = [];
-    for (var m = 0; m < 8; m++) {
-      var lon = (m / 8) * Math.PI * 2, line = [];
-      for (var k = 0; k <= 26; k++) {
-        var lat = -Math.PI / 2 + (k / 26) * Math.PI;
-        line.push({
-          x: Math.cos(lat) * Math.cos(lon),
-          y: Math.sin(lat),
-          z: Math.cos(lat) * Math.sin(lon)
-        });
+    for (var m = 0; m < 12; m++) {
+      var lon = (m / 12) * Math.PI * 2, line = [];
+      for (var k = 0; k <= 36; k++) {
+        var lat = -Math.PI / 2 + (k / 36) * Math.PI;
+        line.push({ x: Math.cos(lat) * Math.cos(lon), y: Math.sin(lat), z: Math.cos(lat) * Math.sin(lon) });
       }
-      curves.push({ pts: line, accent: m % 5 === 0 });
+      curves.push({ pts: line, accent: m % 4 === 0 });
     }
-    for (var q = 1; q <= 5; q++) {
-      var lat2 = -Math.PI / 2 + (q / 6) * Math.PI, ring = [], rr = Math.cos(lat2), yy = Math.sin(lat2);
-      for (var k2 = 0; k2 <= 48; k2++) {
-        var lon2 = (k2 / 48) * Math.PI * 2;
+    for (var q = 1; q <= 7; q++) {
+      var lat2 = -Math.PI / 2 + (q / 8) * Math.PI, ring = [], rr = Math.cos(lat2), yy = Math.sin(lat2);
+      for (var k2 = 0; k2 <= 72; k2++) {
+        var lon2 = (k2 / 72) * Math.PI * 2;
         ring.push({ x: Math.cos(lon2) * rr, y: yy, z: Math.sin(lon2) * rr });
       }
-      curves.push({ pts: ring, accent: q === 3 });
+      curves.push({ pts: ring, accent: q === 4 });
     }
 
-    /* ---- great-circle arcs between random points ---- */
+    /* ---- city pairs for the great-circle arcs ---- */
+    var CITIES = [
+      ll(12.97, 77.59), ll(1.35, 103.82), ll(25.20, 55.27), ll(50.11, 8.68),
+      ll(51.51, -0.13), ll(40.71, -74.01), ll(37.77, -122.42), ll(35.68, 139.69),
+      ll(-33.87, 151.21), ll(-23.55, -46.63), ll(-33.92, 18.42), ll(19.08, 72.88)
+    ];
+    var ROUTES = [[0, 1], [0, 2], [0, 3], [0, 11], [2, 3], [3, 4], [3, 5], [5, 6], [6, 7], [1, 8], [10, 3], [9, 4], [7, 6]];
     var arcs = [];
-    for (var a2 = 0; a2 < 7; a2++) {
-      var p1 = pts[(Math.random() * N) | 0], p2 = pts[(Math.random() * N) | 0];
-      arcs.push({ a: p1, b: p2, offset: Math.random(), speed: 0.09 + Math.random() * 0.1 });
+    for (var ar = 0; ar < ROUTES.length; ar++) {
+      var p1 = CITIES[ROUTES[ar][0]], p2 = CITIES[ROUTES[ar][1]];
+      var d = Math.max(-1, Math.min(1, p1.x * p2.x + p1.y * p2.y + p1.z * p2.z));
+      var om = Math.acos(d);
+      arcs.push({ a: p1, b: p2, om: om, sin: Math.sin(om) || 1, offset: Math.random(), speed: 0.07 + Math.random() * 0.08, violet: ar % 2 === 1 });
+    }
+
+    /* ---- 3D orbit rings, drawn behind and in front of the sphere ---- */
+    var orbits = [
+      { r: 1.27, tiltX: 1.22, tiltZ: -0.42 + 0.04 * 0, color: 'rgba(76,201,255,', aBack: '0.10)', aFront: '0.30)', w: 1, speed: 0.42, phase: 0.6, sat: '#8ce9ff', glow: 'rgba(120,220,255,0.16)' },
+      { r: 1.45, tiltX: 1.05, tiltZ: 0.58, color: 'rgba(168,120,255,', aBack: '0.07)', aFront: '0.20)', w: 0.8, speed: -0.29, phase: 2.2, sat: '#d6b4ff', glow: 'rgba(168,120,255,0.14)' }
+    ];
+    for (var oi = 0; oi < orbits.length; oi++) {
+      orbits[oi].cosX = Math.cos(orbits[oi].tiltX); orbits[oi].sinX = Math.sin(orbits[oi].tiltX);
+      orbits[oi].cosZ = Math.cos(orbits[oi].tiltZ); orbits[oi].sinZ = Math.sin(orbits[oi].tiltZ);
     }
 
     var mx = 0, my = 0, tmx = 0, tmy = 0;
@@ -6993,7 +7033,8 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
 
       mx += (tmx - mx) * .04; my += (tmy - my) * .04;
 
-      var yaw = t * 0.13 + mx * 0.55;
+      // start with India facing the viewer, then turn around the axis
+      var yaw = -2.88 + t * 0.13 + mx * 0.55;
       var pitch = -my * 0.4 + 0.16 + Math.sin(t * 0.17) * 0.05;
       var cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       var cosP = Math.cos(pitch), sinP = Math.sin(pitch);
@@ -7002,14 +7043,14 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
 
       /* --- atmosphere bloom: drawn once into a sprite, blitted each frame --- */
       if (!atmSprite) {
-        var ar = R * 1.55;
+        var ar = R * 1.62;
         atmSprite = document.createElement('canvas');
         atmSprite.width = atmSprite.height = Math.max(2, Math.round(ar * 2 * 0.72));
         var sc = atmSprite.getContext('2d');
         var half = atmSprite.width / 2;
         var ag = sc.createRadialGradient(half, half, half * 0.35, half, half, half);
-        ag.addColorStop(0, 'rgba(76,201,255,0.16)');
-        ag.addColorStop(0.45, 'rgba(120,80,255,0.10)');
+        ag.addColorStop(0, 'rgba(76,201,255,0.18)');
+        ag.addColorStop(0.45, 'rgba(120,80,255,0.11)');
         ag.addColorStop(1, 'rgba(4,5,10,0)');
         sc.fillStyle = ag;
         sc.fillRect(0, 0, atmSprite.width, atmSprite.height);
@@ -7033,24 +7074,124 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
         return _pr;
       }
 
-      /* --- graticule (two batched paths instead of one stroke per meridian) --- */
-      var gratN = new Path2D(), gratA = new Path2D();
-      for (var ci = 0; ci < curves.length; ci++) {
-        var cur = curves[ci];
-        var path = cur.accent ? gratA : gratN;
-        var started = false;
-        for (var pi = 0; pi < cur.pts.length; pi++) {
-          var pr = project(cur.pts[pi]);
-          if (pr.z > 0.02) { started = false; continue; }
-          if (!started) { path.moveTo(pr.X, pr.Y); started = true; }
-          else path.lineTo(pr.X, pr.Y);
+      function drawOrbits(front) {
+        for (var o = 0; o < orbits.length; o++) {
+          var ob = orbits[o], steps = 80;
+          ctx.beginPath();
+          var pen = false;
+          for (var k = 0; k <= steps; k++) {
+            var th = (k / steps) * Math.PI * 2;
+            var x0 = Math.cos(th) * ob.r, z0 = Math.sin(th) * ob.r;
+            var y1 = -z0 * ob.sinX, z1 = z0 * ob.cosX;
+            var x2 = x0 * ob.cosZ - y1 * ob.sinZ, y2 = x0 * ob.sinZ + y1 * ob.cosZ;
+            var isBack = z1 >= 0;
+            if (isBack !== !front) { pen = false; continue; }
+            var pp = 2.6 / (2.6 + z1);
+            var X = cx + x2 * R * pp, Y = cy + y2 * R * pp;
+            if (!pen) { ctx.moveTo(X, Y); pen = true; } else ctx.lineTo(X, Y);
+          }
+          ctx.strokeStyle = ob.color + (front ? ob.aFront : ob.aBack);
+          ctx.lineWidth = ob.w;
+          ctx.stroke();
+
+          // satellite on the same orbit
+          var th2 = t * ob.speed + ob.phase;
+          var sx0 = Math.cos(th2) * ob.r, sz0 = Math.sin(th2) * ob.r;
+          var sy1 = -sz0 * ob.sinX, sz1 = sz0 * ob.cosX;
+          var sx2 = sx0 * ob.cosZ - sy1 * ob.sinZ, sy2 = sx0 * ob.sinZ + sy1 * ob.cosZ;
+          if ((sz1 >= 0) === !front) continue;
+          var sp = 2.6 / (2.6 + sz1);
+          var SX = cx + sx2 * R * sp, SY = cy + sy2 * R * sp;
+          ctx.beginPath(); ctx.arc(SX, SY, front ? 8 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = ob.glow; ctx.fill();
+          ctx.beginPath(); ctx.arc(SX, SY, front ? 2.4 : 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = ob.sat; ctx.fill();
         }
       }
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(110,180,240,0.13)';
-      ctx.stroke(gratN);
-      ctx.strokeStyle = 'rgba(120,220,255,0.30)';
-      ctx.stroke(gratA);
+
+      /* --- back halves of the orbits --- */
+      drawOrbits(false);
+
+      /* --- shaded sphere body --- */
+      if (!grads) {
+        var bg = ctx.createRadialGradient(cx - R * 0.36, cy - R * 0.40, R * 0.04, cx, cy, R * 1.02);
+        bg.addColorStop(0, 'rgba(32,66,104,0.78)');
+        bg.addColorStop(0.42, 'rgba(14,30,56,0.86)');
+        bg.addColorStop(0.80, 'rgba(7,13,28,0.94)');
+        bg.addColorStop(1, 'rgba(4,7,16,0.97)');
+        var vg = ctx.createRadialGradient(cx + R * 0.52, cy + R * 0.50, 0, cx + R * 0.52, cy + R * 0.50, R * 1.15);
+        vg.addColorStop(0, 'rgba(168,85,247,0.20)');
+        vg.addColorStop(0.55, 'rgba(120,60,220,0.06)');
+        vg.addColorStop(1, 'rgba(120,60,220,0)');
+        var hg = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.44, 0, cx - R * 0.38, cy - R * 0.44, R * 0.70);
+        hg.addColorStop(0, 'rgba(120,215,255,0.22)');
+        hg.addColorStop(0.45, 'rgba(90,180,255,0.07)');
+        hg.addColorStop(1, 'rgba(90,180,255,0)');
+        grads = { bg: bg, vg: vg, hg: hg };
+      }
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = grads.bg; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.fillStyle = grads.vg; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.fillStyle = grads.hg; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
+
+      /* --- graticule, depth-faded: back hemisphere faint, front brighter toward the viewer --- */
+      var GFB = 5, gNB = [], gAB = [], gNBack = new Path2D(), gABack = new Path2D();
+      for (var gb = 0; gb < GFB; gb++) { gNB.push(new Path2D()); gAB.push(new Path2D()); }
+      for (var ci = 0; ci < curves.length; ci++) {
+        var cur = curves[ci], cpts = cur.pts;
+        project(cpts[0]);
+        var pX = _pr.X, pY = _pr.Y, pZ = _pr.z, started = true;
+        for (var pi = 1; pi < cpts.length; pi++) {
+          project(cpts[pi]);
+          var cX = _pr.X, cY = _pr.Y, cZ = _pr.z;
+          if (started) {
+            var za = (pZ + cZ) * 0.5;
+            if (za > 0.03) {
+              var bp = cur.accent ? gABack : gNBack;
+              bp.moveTo(pX, pY); bp.lineTo(cX, cY);
+            } else {
+              var fb = Math.min(GFB - 1, Math.max(0, ((-za) * GFB) | 0));
+              var fp = cur.accent ? gAB[fb] : gNB[fb];
+              fp.moveTo(pX, pY); fp.lineTo(cX, cY);
+            }
+          }
+          pX = cX; pY = cY; pZ = cZ; started = true;
+        }
+      }
+      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = 'rgba(110,180,240,0.05)'; ctx.stroke(gNBack);
+      ctx.strokeStyle = 'rgba(120,220,255,0.07)'; ctx.stroke(gABack);
+      var gNA = [0.055, 0.09, 0.14, 0.20, 0.27], gAA = [0.09, 0.15, 0.23, 0.32, 0.42];
+      for (var gs = 0; gs < GFB; gs++) {
+        ctx.strokeStyle = 'rgba(110,180,240,' + gNA[gs] + ')'; ctx.stroke(gNB[gs]);
+        ctx.strokeStyle = 'rgba(120,220,255,' + gAA[gs] + ')'; ctx.stroke(gAB[gs]);
+      }
+
+      /* --- land dot matrix, rotating with the sphere --- */
+      var LFB = 5, lBack = new Path2D(), lFront = [];
+      for (var lbk = 0; lbk < LFB; lbk++) lFront.push(new Path2D());
+      for (var ld = 0; ld < NLAND; ld++) {
+        var Lp = landProj[ld];
+        project(land[ld]);
+        var lX = _pr.X, lY = _pr.Y, lZ = _pr.z, lS = _pr.s;
+        if (lZ > 0.04) {
+          var br = 0.5 * lS;
+          lBack.moveTo(lX + br, lY); lBack.arc(lX, lY, br, 0, Math.PI * 2);
+          continue;
+        }
+        var lf = Math.min(1, -lZ / 0.85);
+        var lv = Math.min(LFB - 1, (lf * LFB) | 0);
+        var dr = (0.72 + lf * 0.62) * (0.72 + lS * 0.42);
+        lFront[lv].moveTo(lX + dr, lY); lFront[lv].arc(lX, lY, dr, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = 'rgba(76,201,255,0.07)'; ctx.fill(lBack);
+      var lAl = [0.17, 0.27, 0.40, 0.55, 0.72];
+      for (var lf2 = 0; lf2 < LFB; lf2++) {
+        ctx.fillStyle = 'rgba(120,214,255,' + lAl[lf2] + ')';
+        ctx.fill(lFront[lf2]);
+      }
 
       /* --- project every node once --- */
       for (var j = 0; j < N; j++) {
@@ -7065,15 +7206,15 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
       for (var li = 0; li < links.length; li++) {
         var A = proj[links[li][0]], B = proj[links[li][1]];
         if (A.z > 0 || B.z > 0) continue;
-        var alpha = Math.max(0, (A.s + B.s) * .5 - 0.6) * 0.5;
+        var alpha = Math.max(0, (A.s + B.s) * .5 - 0.6) * 0.36;
         if (alpha <= 0.006) continue;
-        var bucket = Math.min(LV - 1, (alpha * LV / 0.2) | 0);
+        var bucket = Math.min(LV - 1, (alpha * LV / 0.145) | 0);
         linkPaths[bucket].moveTo(A.X, A.Y);
         linkPaths[bucket].lineTo(B.X, B.Y);
       }
       ctx.lineWidth = 0.7;
       for (var lb = 0; lb < LV; lb++) {
-        var la = ((lb + 0.55) / LV) * 0.2;      // match the bucket's real alpha range
+        var la = ((lb + 0.55) / LV) * 0.145;
         ctx.strokeStyle = 'rgba(96,180,255,' + la.toFixed(3) + ')';
         ctx.stroke(linkPaths[lb]);
       }
@@ -7086,7 +7227,7 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
         var P = proj[pj];
         if (P.z > 0.05) continue;
         var front = 1 - Math.min(1, (P.z + 0.2) / 1.0);
-        var size = (pts[pj].big ? 2.5 : 1.05) * (0.7 + P.s * 0.7);
+        var size = (pts[pj].big ? 2.3 : 0.95) * (0.7 + P.s * 0.7);
         var lvl = Math.min(3, (front * 4) | 0);
         if (pts[pj].big) {
           big[lvl].moveTo(P.X + size, P.Y);
@@ -7099,7 +7240,7 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
         }
       }
       for (var sl = 0; sl < 4; sl++) {
-        ctx.fillStyle = 'rgba(150,215,255,' + (0.25 + (sl / 3) * 0.6).toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(150,215,255,' + (0.18 + (sl / 3) * 0.46).toFixed(2) + ')';
         ctx.fill(small[sl]);
         ctx.fillStyle = 'rgba(255,120,160,' + (0.5 + (sl / 3) * 0.5).toFixed(2) + ')';
         ctx.fill(big[sl]);
@@ -7107,69 +7248,78 @@ window.__IMG = {"argo-rollouts":"data:image/webp;base64,UklGRipMAABXRUJQVlA4IB5M
       ctx.fillStyle = 'rgba(255,90,140,0.12)';
       ctx.fill(bigHalo);
 
-      /* --- great-circle arcs with travelling pulses --- */
-      for (var ai = 0; ai < arcs.length; ai++) {
-        var arc = arcs[ai];
-        var A2 = project(arc.a), B2 = project(arc.b);
-        if (A2.z > 0.6 || B2.z > 0.6) continue;
-        var midX = (A2.X + B2.X) / 2, midY = (A2.Y + B2.Y) / 2;
-        var dxm = midX - cx, dym = midY - cy;
-        var len = Math.hypot(dxm, dym) || 1;
-        var ctrlX = cx + dxm / len * (len * 0.55 + R * 0.55);
-        var ctrlY = cy + dym / len * (len * 0.55 + R * 0.55);
-
-        ctx.beginPath();
-        ctx.moveTo(A2.X, A2.Y);
-        ctx.quadraticCurveTo(ctrlX, ctrlY, B2.X, B2.Y);
-        ctx.strokeStyle = 'rgba(168,120,255,0.30)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        var tt = ((t * arc.speed + arc.offset) % 1);
-        var qx = (1 - tt) * (1 - tt) * A2.X + 2 * (1 - tt) * tt * ctrlX + tt * tt * B2.X;
-        var qy = (1 - tt) * (1 - tt) * A2.Y + 2 * (1 - tt) * tt * ctrlY + tt * tt * B2.Y;
-        ctx.beginPath();
-        ctx.arc(qx, qy, 2.1, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(180,235,255,0.95)';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(qx, qy, 7, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(120,200,255,0.12)';
-        ctx.fill();
+      /* --- city markers --- */
+      for (var cm = 0; cm < CITIES.length; cm++) {
+        project(CITIES[cm]);
+        if (_pr.z > 0.08) continue;
+        var cfa = 0.35 + 0.55 * Math.min(1, -_pr.z);
+        ctx.beginPath(); ctx.arc(_pr.X, _pr.Y, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(200,240,255,' + cfa.toFixed(2) + ')'; ctx.fill();
+        if (cm === 0) {
+          var ph = (t * 0.45) % 1;
+          ctx.beginPath(); ctx.arc(_pr.X, _pr.Y, 3 + ph * 11, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(120,220,255,' + ((1 - ph) * 0.45).toFixed(3) + ')';
+          ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = 'rgba(76,201,255,0.16)';
+          ctx.beginPath(); ctx.arc(_pr.X, _pr.Y, 6, 0, Math.PI * 2); ctx.fill();
+        }
       }
 
-      /* --- orbit ring + satellite --- */
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-0.42 + Math.sin(t * 0.12) * 0.05);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, R * 1.28, R * 0.32, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(76,201,255,0.22)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      var sa = t * 0.55;
-      var sx = Math.cos(sa) * R * 1.28, sy = Math.sin(sa) * R * 0.32;
-      ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#8ce9ff'; ctx.fill();
-      ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(120,220,255,0.14)'; ctx.fill();
-      ctx.restore();
+      /* --- great-circle arcs that hug the sphere, with travelling pulses --- */
+      for (var ai = 0; ai < arcs.length; ai++) {
+        var arc = arcs[ai];
+        var colBase = arc.violet ? '168,120,255,' : '110,200,255,';
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(' + colBase + '0.30)';
+        ctx.beginPath();
+        var pen = false, ppx = 0, ppy = 0, ppz = 0;
+        for (var k = 0; k <= 28; k++) {
+          var u = k / 28;
+          var w1 = Math.sin((1 - u) * arc.om) / arc.sin, w2 = Math.sin(u * arc.om) / arc.sin;
+          var lift = 1.03 + 0.09 * Math.sin(Math.PI * u);
+          project({ x: (arc.a.x * w1 + arc.b.x * w2) * lift, y: (arc.a.y * w1 + arc.b.y * w2) * lift, z: (arc.a.z * w1 + arc.b.z * w2) * lift });
+          ppx = _pr.X; ppy = _pr.Y; ppz = _pr.z;
+          if (ppz < 0.08) {
+            if (!pen) { ctx.moveTo(ppx, ppy); pen = true; } else ctx.lineTo(ppx, ppy);
+          } else pen = false;
+        }
+        ctx.stroke();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(' + colBase + '0.06)';
+        ctx.stroke();
+
+        var tu = (t * arc.speed + arc.offset) % 1;
+        var tw1 = Math.sin((1 - tu) * arc.om) / arc.sin, tw2 = Math.sin(tu * arc.om) / arc.sin;
+        var tl = 1.03 + 0.09 * Math.sin(Math.PI * tu);
+        project({ x: (arc.a.x * tw1 + arc.b.x * tw2) * tl, y: (arc.a.y * tw1 + arc.b.y * tw2) * tl, z: (arc.a.z * tw1 + arc.b.z * tw2) * tl });
+        if (_pr.z < 0.05) {
+          var qx = _pr.X, qy = _pr.Y;
+          ctx.beginPath(); ctx.arc(qx, qy, 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(120,200,255,0.12)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(qx, qy, 1.9, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(190,238,255,0.95)'; ctx.fill();
+        }
+      }
+
+      /* --- front halves of the orbits --- */
+      drawOrbits(true);
 
       /* --- rim light (gradient cached between resizes) --- */
       if (!rimGrad) {
         rimGrad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-        rimGrad.addColorStop(0, 'rgba(120,225,255,0.5)');
-        rimGrad.addColorStop(0.5, 'rgba(255,255,255,0.06)');
-        rimGrad.addColorStop(1, 'rgba(180,90,255,0.45)');
+        rimGrad.addColorStop(0, 'rgba(120,225,255,0.62)');
+        rimGrad.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+        rimGrad.addColorStop(1, 'rgba(180,90,255,0.55)');
       }
+      ctx.beginPath(); ctx.arc(cx, cy, R + 0.6, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(76,201,255,0.08)'; ctx.lineWidth = 5; ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.strokeStyle = rimGrad; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.strokeStyle = rimGrad; ctx.lineWidth = 1.3; ctx.stroke();
 
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
-
   /* ============================================================
      TERMINAL
      ============================================================ */
